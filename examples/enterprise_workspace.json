@@ -1,0 +1,225 @@
+{
+  "database": {
+    "provider": "postgresql",
+    "urlEnv": "DATABASE_URL"
+  },
+  "api": {
+    "basePath": "/api/v1"
+  },
+  "models": [
+    {
+      "name": "User",
+      "permissions": {
+        "read": [
+          "admin",
+          "member"
+        ],
+        "write": [
+          "admin"
+        ]
+      },
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary": true,
+          "auto": true
+        },
+        "email": {
+          "type": "string",
+          "unique": true
+        },
+        "role": {
+          "type": "string",
+          "default": "member",
+          "policy": {
+            "readonly": true
+          }
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    {
+      "name": "Workspace",
+      "permissions": {
+        "read": [
+          "admin",
+          "member"
+        ],
+        "write": [
+          "admin"
+        ]
+      },
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary": true,
+          "auto": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string",
+          "unique": true
+        }
+      }
+    },
+    {
+      "name": "Project",
+      "permissions": {
+        "read": [
+          "admin",
+          "member"
+        ],
+        "write": [
+          "admin",
+          "member"
+        ]
+      },
+      "policy": {
+        "owner": "owner"
+      },
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary": true,
+          "auto": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "default": "active"
+        },
+        "budget": {
+          "type": "number",
+          "optional": true
+        },
+        "owner": {
+          "type": "relation",
+          "target": "User"
+        }
+      }
+    },
+    {
+      "name": "Task",
+      "permissions": {
+        "read": [
+          "admin",
+          "member"
+        ],
+        "write": [
+          "admin",
+          "member"
+        ]
+      },
+      "policy": {
+        "owner": "assignee"
+      },
+      "fields": {
+        "id": {
+          "type": "integer",
+          "primary": true,
+          "auto": true
+        },
+        "title": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer",
+          "default": 0
+        },
+        "done": {
+          "type": "boolean",
+          "default": false
+        },
+        "assignee": {
+          "type": "relation",
+          "target": "User"
+        },
+        "project": {
+          "type": "relation",
+          "target": "Project"
+        }
+      }
+    },
+    {
+      "name": "Comment",
+      "permissions": {
+        "read": [
+          "admin",
+          "member"
+        ],
+        "write": [
+          "admin",
+          "member"
+        ]
+      },
+      "policy": {
+        "owner": "author"
+      },
+      "fields": {
+        "id": {
+          "type": "integer",
+          "primary": true,
+          "auto": true
+        },
+        "body": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "default": {
+            "function": "now"
+          }
+        },
+        "author": {
+          "type": "relation",
+          "target": "User"
+        },
+        "task": {
+          "type": "relation",
+          "target": "Task"
+        }
+      }
+    },
+    {
+      "name": "AuditEvent",
+      "permissions": {
+        "read": [
+          "admin"
+        ],
+        "write": [
+          "admin"
+        ]
+      },
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary": true,
+          "auto": true
+        },
+        "action": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "json",
+          "optional": true
+        },
+        "createdAt": {
+          "type": "datetime",
+          "default": {
+            "function": "now"
+          }
+        }
+      }
+    }
+  ]
+}

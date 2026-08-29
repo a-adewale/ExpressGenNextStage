@@ -1,0 +1,7 @@
+import express from "express";
+{% for r in routers %}import {{ r.delegate_name }}Router from "./routes/{{ r.model_name }}.js";
+{% endfor %}
+const app=express(); app.use(express.json());
+{% for r in routers %}app.use("{{ r.mount_path }}",{{ r.delegate_name }}Router);
+{% endfor %}
+export default app;

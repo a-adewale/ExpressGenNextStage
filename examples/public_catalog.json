@@ -1,0 +1,7 @@
+{
+  "database": {"provider": "postgresql", "urlEnv": "DATABASE_URL"},
+  "api": {"basePath": "/api"},
+  "models": [
+    {"name":"Product","permissions":{"read":[],"write":["admin"]},"fields":{"id":{"type":"integer","primary":true,"auto":true},"name":{"type":"string"},"price":{"type":"number"}}}
+  ]
+}

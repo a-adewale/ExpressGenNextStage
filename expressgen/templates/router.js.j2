@@ -1,0 +1,70 @@
+import { Router } from "express";
+import prisma from "../lib/prisma.js";
+import { authenticate, requireRoles } from "../middleware/auth.js";
+import { validate } from "../lib/validation.js";
+import { parsePagination, parseFilters } from "../lib/query.js";
+import { createSchema, putSchema, patchSchema } from "../validation/{{ router.model_name }}.js";
+const router=Router();
+const READ_ROLES={{ router.read_roles | list | tojson }};
+const WRITE_ROLES={{ router.write_roles | list | tojson }};
+const FILTER_FIELDS={{ router.filter_fields | list | tojson }};
+const PK="{{ router.pk_name }}";
+function parsePk(raw){ {% if router.pk_type=='integer' %}const n=Number(raw); return Number.isSafeInteger(n)?n:null;{% else %}return raw||null;{% endif %} }
+const readStack=[authenticate,requireRoles(READ_ROLES)];
+const writeStack=[authenticate,requireRoles(WRITE_ROLES)];
+
+// NEXT-STAGE GAP: read policy is NOT composed with client filters yet.
+router.get("/", ...readStack, async (req,res,next)=>{
+  try {
+    const clientWhere=parseFilters(req.query,FILTER_FIELDS);
+    const page=parsePagination(req.query);
+    const rows=await prisma.{{ router.delegate_name }}.findMany({where:clientWhere,...page,orderBy:{[PK]:"asc"}});
+    return res.json(rows);
+  } catch(e){ return next(e); }
+});
+
+router.get("/:id", ...readStack, async (req,res,next)=>{
+  const id=parsePk(req.params.id); if(id===null) return res.status(404).json({error:"not_found"});
+  try {
+    const row=await prisma.{{ router.delegate_name }}.findUnique({where:{[PK]:id}});
+    return row?res.json(row):res.status(404).json({error:"not_found"});
+  } catch(e){ return next(e); }
+});
+
+router.post("/", ...writeStack, async (req,res,next)=>{
+  const data=validate(createSchema,req.body,res); if(data===null) return;
+{% if router.owner %}  data["{{ router.owner.foreign_key }}"]=req.user.id;
+{% endif %}  try { const row=await prisma.{{ router.delegate_name }}.create({data}); return res.status(201).json(row); }
+  catch(e){ return next(e); }
+});
+
+router.put("/:id", ...writeStack, async (req,res,next)=>{
+  const id=parsePk(req.params.id); if(id===null) return res.status(404).json({error:"not_found"});
+  const data=validate(putSchema,req.body,res); if(data===null) return;
+  try {
+{% if router.owner %}    const result=await prisma.{{ router.delegate_name }}.updateMany({where:{[PK]:id,"{{ router.owner.foreign_key }}":req.user.id},data});
+    if(result.count===0) return res.status(404).json({error:"not_found"});
+    return res.json(await prisma.{{ router.delegate_name }}.findUnique({where:{[PK]:id}}));
+{% else %}    const row=await prisma.{{ router.delegate_name }}.update({where:{[PK]:id},data}); return res.json(row);
+{% endif %}  } catch(e){ return next(e); }
+});
+
+router.patch("/:id", ...writeStack, async (req,res,next)=>{
+  const id=parsePk(req.params.id); if(id===null) return res.status(404).json({error:"not_found"});
+  const data=validate(patchSchema,req.body,res); if(data===null) return;
+  try {
+{% if router.owner %}    const result=await prisma.{{ router.delegate_name }}.updateMany({where:{[PK]:id,"{{ router.owner.foreign_key }}":req.user.id},data});
+    if(result.count===0) return res.status(404).json({error:"not_found"});
+    return res.json(await prisma.{{ router.delegate_name }}.findUnique({where:{[PK]:id}}));
+{% else %}    const row=await prisma.{{ router.delegate_name }}.update({where:{[PK]:id},data}); return res.json(row);
+{% endif %}  } catch(e){ return next(e); }
+});
+
+router.delete("/:id", ...writeStack, async (req,res,next)=>{
+  const id=parsePk(req.params.id); if(id===null) return res.status(404).json({error:"not_found"});
+  try {
+{% if router.owner %}    const result=await prisma.{{ router.delegate_name }}.deleteMany({where:{[PK]:id,"{{ router.owner.foreign_key }}":req.user.id}}); if(result.count===0) return res.status(404).json({error:"not_found"}); return res.status(204).send();
+{% else %}    await prisma.{{ router.delegate_name }}.delete({where:{[PK]:id}}); return res.status(204).send();
+{% endif %}  } catch(e){ return next(e); }
+});
+export default router;

@@ -1,0 +1,10 @@
+import { z } from "zod";
+const F={
+{% for f in router.zod_fields %}  {{ f.name }}: {% if f.generic_type=='string' %}z.string(){% elif f.generic_type=='integer' %}z.number().int().refine(Number.isSafeInteger){% elif f.generic_type=='number' %}z.number().finite(){% elif f.generic_type=='boolean' %}z.boolean(){% elif f.generic_type=='datetime' %}z.coerce.date(){% else %}z.unknown(){% endif %}{% if f.nullable %}.nullable(){% endif %},
+{% endfor %}};
+const createShape={
+{% for f in router.zod_fields %}  {{ f.name }}: F.{{ f.name }}{% if not f.required %}.optional(){% endif %},
+{% endfor %}};
+export const createSchema=z.object(createShape).strict();
+export const putSchema=z.object(createShape).strict();
+export const patchSchema=z.object(createShape).partial().strict().refine(v=>Object.keys(v).length>0,{message:"at least one field is required"});

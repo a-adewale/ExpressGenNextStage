@@ -1,0 +1,8 @@
+{
+  "database": {"provider": "sqlite", "urlEnv": "DATABASE_URL"},
+  "api": {"basePath": "/api"},
+  "models": [
+    {"name":"User","permissions":{"read":["member"],"write":["member"]},"fields":{"id":{"type":"integer","primary":true,"auto":true}}},
+    {"name":"Note","permissions":{"read":["member"],"write":["member"]},"policy":{"owner":"author"},"fields":{"id":{"type":"integer","primary":true,"auto":true},"text":{"type":"string"},"author":{"type":"relation","target":"User"}}}
+  ]
+}

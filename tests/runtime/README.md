@@ -1,0 +1,1 @@
+Runtime fixtures are intentionally dependency-light. The follow-up task should add a CI lane that runs generated routers with the exact production Zod dependency instead of relying only on local stubs.

@@ -1,0 +1,8 @@
+{
+  "database": {"provider": "postgresql", "urlEnv": "DATABASE_URL"},
+  "api": {"basePath": "/api"},
+  "models": [
+    {"name":"User","permissions":{"read":["member"],"write":["member"]},"fields":{"id":{"type":"string","primary":true,"auto":true},"role":{"type":"string","default":"member","policy":{"readonly":true}}}},
+    {"name":"Document","permissions":{"read":["member"],"write":["member"]},"policy":{"owner":"owner"},"fields":{"id":{"type":"string","primary":true,"auto":true},"title":{"type":"string"},"owner":{"type":"relation","target":"User"}}}
+  ]
+}
