@@ -1,7 +1,5 @@
 # ExpressGen — next-stage continuation codebase
 
-This repository is a **continuation exercise** based on the selected Model A architecture. It is intentionally larger than the minimal prototype and keeps the existing Prisma model/relation engine while carrying policy metadata through Prisma `///` comments.
-
 Current guarantees:
 
 - deterministic JSON -> Prisma -> Express generation;
@@ -13,8 +11,6 @@ Current guarantees:
 - generated read routes intentionally **do not yet have owner RLS**;
 - query filtering/pagination exists as a first-pass parser but is not yet composed with policy constraints;
 - Python tests do not require npm; runtime fixtures may use stubs.
-
-The next task should harden read isolation and query composition without replacing the core Prisma engine or the existing `permissions` contract.
 
 ## Layout
 
